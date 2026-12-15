@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TWIN HARBOR — Spot the Difference</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --ink:#17233b;--paper:#fff7e8;--coral:#ff5d5d;--teal:#0e9594;--gold:#ffb703;
+    --navy:#101b33;--panel:#1b2a4a;--soft:#cfe3ff;
+  }
+  html,body{height:100%}
+  body{
+    font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;color:var(--ink);
+    background:
+      radial-gradient(900px 500px at 12% -10%,#35507e 0,transparent 60%),
+      radial-gradient(900px 600px at 105% 0,#5b3a6e 0,transparent 55%),
+      linear-gradient(160deg,#0d1730,#16264a 55%,#0d1730);
+    min-height:100vh;padding:14px 18px 16px;overflow-x:hidden;
+  }
+  #app{max-width:1280px;margin:0 auto}
+  header{display:flex;align-items:center;gap:16px;color:#fff;margin-bottom:10px}
+  .logo{font-size:34px;font-weight:900;letter-spacing:.5px;line-height:1;text-shadow:0 3px 0 rgba(0,0,0,.35)}
+  .logo .a{color:var(--gold)} .logo .b{color:#7fe7dc}
+  .tag{color:var(--soft);font-size:13.5px;margin-top:4px;font-weight:700}
+  .spacer{flex:1}
+  .stat{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.18);border-radius:14px;
+    padding:7px 16px;text-align:center;min-width:104px;backdrop-filter:blur(3px)}
+  .stat .k{font-size:10.5px;letter-spacing:2px;color:#9db8e8;font-weight:900}
+  .stat .v{font-size:24px;font-weight:900;color:#fff;line-height:1.15}
+  .stat.left{background:linear-gradient(180deg,#ff7b54,#ff5d5d);border-color:#ffb59d;min-width:128px;
+    box-shadow:0 6px 22px rgba(255,93,93,.45)}
+  .stat.left .k{color:#ffe3d3}.stat.left .v{font-size:30px}
+  .stat.combo .v{color:var(--gold)}
+  #timebar{height:12px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden;margin:2px 0 12px;
+    border:1px solid rgba(255,255,255,.2)}
+  #timefill{height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,#2ee6a8,#7fe7dc,#ffb703);
+    transition:width .25s linear}
+  #timebar.danger #timefill{background:linear-gradient(90deg,#ff5d5d,#ff9e54)}
+  #timebar.danger{animation:pulse .8s infinite alternate}
+  @keyframes pulse{from{box-shadow:0 0 0 rgba(255,93,93,0)}to{box-shadow:0 0 18px rgba(255,93,93,.8)}}
+  #stage{display:flex;gap:18px;align-items:flex-start}
+  .frame{flex:1;background:var(--paper);border-radius:18px;padding:10px 10px 8px;
+    box-shadow:0 18px 44px rgba(0,0,0,.5),inset 0 0 0 2px #e8d9b8;position:relative}
+  .frame .cap{display:flex;justify-content:space-between;align-items:center;padding:2px 6px 8px;
+    font-weight:900;letter-spacing:2.5px;font-size:13px}
+  .frame .cap .scene{letter-spacing:.4px;color:#7a6a45;font-size:13px}
+  .view{position:relative;border-radius:12px;overflow:hidden;line-height:0;cursor:crosshair;
+    box-shadow:inset 0 0 0 2px rgba(23,35,59,.25)}
+  .view canvas{width:100%;height:auto;display:block}
+  .view.shake{animation:shake .38s}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}45%{transform:translateX(6px)}
+    70%{transform:translateX(-4px)}90%{transform:translateX(3px)}}
+  .ring{position:absolute;border:4px solid var(--coral);border-radius:50%;pointer-events:none;
+    transform:translate(-50%,-50%);box-shadow:0 0 0 3px rgba(255,255,255,.85),0 0 22px rgba(255,93,93,.75);
+    animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+  .ring::after{content:"✓";position:absolute;right:-16px;top:-18px;width:26px;height:26px;border-radius:50%;
+    background:var(--coral);color:#fff;font-size:16px;font-weight:900;display:flex;align-items:center;justify-content:center;
+    box-shadow:0 3px 8px rgba(0,0,0,.35);line-height:1}
+  @keyframes pop{0%{scale:.2;opacity:0}60%{scale:1.18}100%{scale:1;opacity:1}}
+  .hintring{position:absolute;border:4px dashed var(--gold);border-radius:50%;pointer-events:none;
+    transform:translate(-50%,-50%);animation:hintpulse .55s infinite alternate;
+    box-shadow:0 0 26px rgba(255,183,3,.9)}
+  @keyframes hintpulse{from{scale:.82;opacity:.65}to{scale:1.12;opacity:1}}
+  .wrongx{position:absolute;pointer-events:none;transform:translate(-50%,-50%);color:#ff3b30;font-size:42px;
+    font-weight:900;text-shadow:0 2px 0 #fff,0 0 14px rgba(255,59,48,.7);animation:pop .3s;line-height:1}
+  .floatpts{position:absolute;pointer-events:none;transform:translate(-50%,-50%);color:#fff;font-weight:900;
+    font-size:24px;text-shadow:0 2px 0 rgba(0,0,0,.45),0 0 16px rgba(255,183,3,.9);animation:rise 1.1s forwards;line-height:1}
+  @keyframes rise{to{transform:translate(-50%,-190%);opacity:0}}
+  #cross{position:absolute;width:44px;height:44px;border:3px solid #fff;border-radius:50%;pointer-events:none;
+    transform:translate(-50%,-50%);box-shadow:0 0 0 2px rgba(23,35,59,.55),inset 0 0 0 2px rgba(23,35,59,.35);
+    display:none;z-index:5}
+  #cross::before,#cross::after{content:"";position:absolute;background:#fff;box-shadow:0 0 3px rgba(0,0,0,.6)}
+  #cross::before{left:50%;top:-11px;width:3px;height:62px;transform:translateX(-50%)}
+  #cross::after{top:50%;left:-11px;height:3px;width:62px;transform:translateY(-50%)}
+  #lens{position:fixed;width:190px;height:190px;border-radius:50%;border:6px solid #f4e3bb;pointer-events:none;
+    box-shadow:0 16px 40px rgba(0,0,0,.55),inset 0 0 0 2px rgba(23,35,59,.4);display:none;z-index:40;overflow:hidden;background:#000}
+  #lens canvas{width:100%;height:100%}
+  #lens .handle{position:absolute;right:6px;bottom:-4px;width:16px;height:52px;background:#8a5a2b;border-radius:8px;
+    transform:rotate(-38deg);transform-origin:top center}
+  #bar{display:flex;align-items:center;gap:12px;margin-top:14px;color:#fff}
+  #dots{display:flex;gap:7px;align-items:center;background:rgba(255,255,255,.09);padding:10px 14px;border-radius:99px;
+    border:1px solid rgba(255,255,255,.16)}
+  .dot{width:17px;height:17px;border-radius:50%;border:3px solid #9db8e8;background:transparent;transition:all .25s}
+  .dot.on{background:var(--gold);border-color:#ffe1a1;box-shadow:0 0 12px rgba(255,183,3,.8);scale:1.12}
+  #msg{flex:1;font-size:17px;font-weight:800;color:#eaf2ff;text-shadow:0 2px 4px rgba(0,0,0,.4);min-height:24px}
+  button{font:inherit;font-weight:900;border:0;border-radius:14px;padding:12px 20px;cursor:pointer;
+    background:linear-gradient(180deg,#ffd166,#ffb703);color:#4a3200;box-shadow:0 5px 0 #b97e00,0 10px 22px rgba(0,0,0,.35);
+    transition:transform .08s,box-shadow .08s;font-size:15.5px}
+  button:hover{transform:translateY(-1px)} button:active{transform:translateY(3px);box-shadow:0 2px 0 #b97e00}
+  button.ghost{background:rgba(255,255,255,.12);color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35)}
+  button.ghost.on{background:var(--teal);box-shadow:0 5px 0 #076b6a}
+  button:disabled{opacity:.45;cursor:default;transform:none}
+  #keys{color:#8fa8d4;font-size:12.5px;font-weight:700;margin-top:10px;text-align:center}
+  #keys b{color:#dbe8ff;background:rgba(255,255,255,.12);border-radius:5px;padding:1px 7px}
+  .overlay{position:fixed;inset:0;background:rgba(8,14,30,.72);display:none;align-items:center;justify-content:center;z-index:60;
+    backdrop-filter:blur(4px)}
+  .overlay.show{display:flex}
+  .card{background:linear-gradient(180deg,#fffaf0,#ffefd2);border-radius:26px;padding:30px 38px;text-align:center;
+    box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 0 0 3px #ecd9ac;max-width:860px;width:92%}
+  .card h1{font-size:42px;font-weight:900;letter-spacing:.5px}
+  .card h1 .a{color:#e8871e}.card h1 .b{color:var(--teal)}
+  .card p{font-size:16.5px;color:#5b4c2e;font-weight:700;margin:10px auto 18px;max-width:620px;line-height:1.45}
+  .stars{font-size:58px;letter-spacing:10px;color:#e3d3ab;line-height:1.1}
+  .stars .lit{color:var(--gold);text-shadow:0 4px 0 #c98a00,0 0 26px rgba(255,183,3,.65)}
+  .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+  #mapgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:18px 0 8px}
+  .lvl{border-radius:16px;overflow:hidden;cursor:pointer;background:#fff;box-shadow:0 8px 24px rgba(0,0,0,.22);
+    border:3px solid transparent;transition:transform .12s,border-color .12s;text-align:left;padding:0}
+  .lvl:hover{transform:translateY(-3px) scale(1.015);border-color:var(--gold)}
+  .lvl canvas{width:100%;height:auto;display:block}
+  .lvl .meta{padding:9px 12px 11px}
+  .lvl .nm{font-weight:900;font-size:16px}
+  .lvl .sub{font-size:12.5px;color:#7a6a45;font-weight:800;margin-top:2px}
+  .lvl .badge{float:right;background:var(--teal);color:#fff;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:900}
+  .lvl .badge.done{background:var(--gold);color:#4a3200}
+  #confetti{position:fixed;inset:0;pointer-events:none;z-index:55}
+  @media(max-width:900px){#stage{flex-direction:column}.frame{width:100%}header{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div>
+      <div class="logo"><span class="a">TWIN</span> <span class="b">HARBOR</span></div>
+      <div class="tag">Spot the difference · two pictures, one sneaky twin</div>
+    </div>
+    <div class="spacer"></div>
+    <div class="stat"><div class="k">SCORE</div><div class="v" id="score">0</div></div>
+    <div class="stat combo"><div class="k">COMBO</div><div class="v" id="combo">×1</div></div>
+    <div class="stat"><div class="k">TIME</div><div class="v" id="clock">2:30</div></div>
+    <div class="stat left"><div class="k">STILL HIDING</div><div class="v" id="left">8 LEFT</div></div>
+  </header>
+  <div id="timebar"><div id="timefill"></div></div>
+  <div id="stage">
+    <div class="frame">
+      <div class="cap"><span>◉ ORIGINAL</span><span class="scene" id="sceneA"></span></div>
+      <div class="view" id="viewA"><canvas id="cvA" width="640" height="480"></canvas></div>
+    </div>
+    <div class="frame">
+      <div class="cap"><span>◎ THE TWIN</span><span class="scene" id="sceneB"></span></div>
+      <div class="view" id="viewB"><canvas id="cvB" width="640" height="480"></canvas></div>
+    </div>
+  </div>
+  <div id="bar">
+    <div id="dots" title="Differences found"></div>
+    <div id="msg">Click a difference on either picture!</div>
+    <button id="btnHint">💡 Hint <span id="hints">×3</span></button>
+    <button id="btnLens" class="ghost">🔍 Lens</button>
+    <button id="btnMap" class="ghost">🗺 Scenes</button>
+    <button id="btnSound" class="ghost">🔊</button>
+    <button id="btnPause" class="ghost">⏸</button>
+  </div>
+  <div id="keys"><b>←→↑↓</b> move reticle &nbsp;<b>Enter</b> guess &nbsp;<b>Tab</b> switch picture &nbsp;
+    <b>H</b> hint &nbsp;<b>L</b> lens &nbsp;<b>P</b> pause &nbsp;·&nbsp; wrong click costs 5 seconds — combos pay double!</div>
+</div>
+
+<div id="lens"><canvas id="lensCv" width="380" height="380"></canvas><div class="handle"></div></div>
+<canvas id="confetti"></canvas>
+
+<div class="overlay" id="ovMap">
+  <div class="card">
+    <h1><span class="a">TWIN</span> <span class="b">HARBOR</span></h1>
+    <p>Six hand-painted scenes, each with a twin that is <b>almost</b> identical.
+       Find every sneaky change before the clock runs out. Later scenes hide more, and hide them better.</p>
+    <div id="mapgrid"></div>
+    <div class="row"><button id="btnCloseMap">▶ Back to the hunt</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="ovEnd">
+  <div class="card">
+    <h1 id="endTitle">Scene cleared!</h1>
+    <div class="stars" id="endStars"></div>
+    <p id="endText"></p>
+    <div class="row">
+      <button id="btnNext">Next scene ▶</button>
+      <button id="btnReplay" class="ghost" style="color:#5b4c2e;box-shadow:inset 0 0 0 2px #d9c48f;background:#fff">↻ Replay</button>
+      <button id="btnEndMap" class="ghost" style="color:#5b4c2e;box-shadow:inset 0 0 0 2px #d9c48f;background:#fff">🗺 All scenes</button>
+    </div>
+  </div>
+</div>
+
+<script src="src/scenes.js"></script>
+<script src="src/audio.js"></script>
+<script src="src/game.js"></script>
+</body>
+</html>
